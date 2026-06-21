@@ -19,6 +19,11 @@ import common.cn.kafei.simukraft.network.city.chunk.CityChunkBatchPurchasePacket
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkBatchReleasePacket;
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkPurchasePacket;
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkSyncPacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveListRequestPacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveListResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclavePurchasePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveReleasePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveSyncPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreCreateCityPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreManageCityPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreOpenRequestPacket;
@@ -94,6 +99,9 @@ public final class ModNetwork {
         registrar.playToServer(CityChunkPurchasePacket.TYPE, CityChunkPurchasePacket.STREAM_CODEC, CityChunkPurchasePacket::handle);
         registrar.playToServer(CityChunkBatchPurchasePacket.TYPE, CityChunkBatchPurchasePacket.STREAM_CODEC, CityChunkBatchPurchasePacket::handle);
         registrar.playToServer(CityChunkBatchReleasePacket.TYPE, CityChunkBatchReleasePacket.STREAM_CODEC, CityChunkBatchReleasePacket::handle);
+        registrar.playToServer(EnclaveListRequestPacket.TYPE, EnclaveListRequestPacket.STREAM_CODEC, EnclaveListRequestPacket::handle);
+        registrar.playToServer(EnclavePurchasePacket.TYPE, EnclavePurchasePacket.STREAM_CODEC, EnclavePurchasePacket::handle);
+        registrar.playToServer(EnclaveReleasePacket.TYPE, EnclaveReleasePacket.STREAM_CODEC, EnclaveReleasePacket::handle);
         registrar.playToServer(EmploymentStateRequestPacket.TYPE, EmploymentStateRequestPacket.STREAM_CODEC, EmploymentStateRequestPacket::handle);
         registrar.playToServer(NpcHireListRequestPacket.TYPE, NpcHireListRequestPacket.STREAM_CODEC, NpcHireListRequestPacket::handle);
         registrar.playToServer(NpcHireAssignPacket.TYPE, NpcHireAssignPacket.STREAM_CODEC, NpcHireAssignPacket::handle);
@@ -132,6 +140,8 @@ public final class ModNetwork {
         registrar.playToClient(CityCitizenManageResponsePacket.TYPE, CityCitizenManageResponsePacket.STREAM_CODEC, CityCitizenManageResponsePacket::handle);
         registrar.playToClient(CityCoreMapResponsePacket.TYPE, CityCoreMapResponsePacket.STREAM_CODEC, CityCoreMapResponsePacket::handle);
         registrar.playToClient(CityChunkSyncPacket.TYPE, CityChunkSyncPacket.STREAM_CODEC, CityChunkSyncPacket::handle);
+        registrar.playToClient(EnclaveListResponsePacket.TYPE, EnclaveListResponsePacket.STREAM_CODEC, EnclaveListResponsePacket::handle);
+        registrar.playToClient(EnclaveSyncPacket.TYPE, EnclaveSyncPacket.STREAM_CODEC, EnclaveSyncPacket::handle);
         registrar.playToClient(CitizenInfoResponsePacket.TYPE, CitizenInfoResponsePacket.STREAM_CODEC, CitizenInfoResponsePacket::handle);
         registrar.playToClient(NpcHireListResponsePacket.TYPE, NpcHireListResponsePacket.STREAM_CODEC, NpcHireListResponsePacket::handle);
         registrar.playToClient(EmploymentStateResponsePacket.TYPE, EmploymentStateResponsePacket.STREAM_CODEC, EmploymentStateResponsePacket::handle);

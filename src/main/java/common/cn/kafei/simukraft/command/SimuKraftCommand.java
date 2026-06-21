@@ -10,6 +10,7 @@ import common.cn.kafei.simukraft.citizen.CitizenManager;
 import common.cn.kafei.simukraft.citizen.CitizenService;
 import common.cn.kafei.simukraft.citizen.CitizenTeleportService;
 import common.cn.kafei.simukraft.city.CityChunkManager;
+import common.cn.kafei.simukraft.city.EnclaveManager;
 import common.cn.kafei.simukraft.city.CityData;
 import common.cn.kafei.simukraft.city.CityManager;
 import common.cn.kafei.simukraft.city.CityPermissionInviteService;
@@ -225,6 +226,7 @@ public final class SimuKraftCommand {
             IndustrialBoxManager.get(level).saveToSqlite(level);
             FarmlandBoxManager.get(level).saveToSqlite(level);
             LogisticsManager.get(level).saveToSqlite(level);
+            EnclaveManager.get(level).saveToSqlite(level);
         }
         CityManager.get(overworld).reloadFromSqlite(overworld);
         CitizenManager.get(overworld).reloadFromSqlite(overworld);
@@ -236,6 +238,7 @@ public final class SimuKraftCommand {
             IndustrialBoxManager.get(level).reloadFromSqlite(level);
             FarmlandBoxManager.get(level).reloadFromSqlite(level);
             LogisticsManager.get(level).reloadFromSqlite(level);
+            EnclaveManager.get(level).reloadFromSqlite(level);
         }
         source.sendSuccess(() -> Component.translatable("message.simukraft.reload.database.success"), true);
         return Command.SINGLE_SUCCESS;

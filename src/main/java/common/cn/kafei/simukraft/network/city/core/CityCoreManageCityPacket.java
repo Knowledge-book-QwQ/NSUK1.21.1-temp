@@ -10,6 +10,7 @@ import common.cn.kafei.simukraft.city.group.CityUserGroup;
 import common.cn.kafei.simukraft.city.group.CityUserGroupService;
 import common.cn.kafei.simukraft.city.poi.CityPoiManager;
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkSyncService;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveSyncService;
 import common.cn.kafei.simukraft.network.hud.HudSyncService;
 import common.cn.kafei.simukraft.network.toast.InfoToastService;
 import net.minecraft.core.BlockPos;
@@ -110,6 +111,7 @@ public record CityCoreManageCityPacket(BlockPos pos, Action action, String value
         PacketDistributor.sendToPlayer(player, CityCoreOpenResponsePacket.from(pos, Optional.empty(), CityPermissionLevel.CITIZEN, false, false));
         if (deleted) {
             CityChunkSyncService.syncToAll(level);
+            EnclaveSyncService.syncToAll(level);
         }
     }
 

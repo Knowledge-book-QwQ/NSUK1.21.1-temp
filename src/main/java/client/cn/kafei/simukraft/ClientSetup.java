@@ -7,6 +7,7 @@ import client.cn.kafei.simukraft.client.buildbox.BuildingCacheService;
 import client.cn.kafei.simukraft.client.buildbox.BuildingBoundsRenderer;
 import client.cn.kafei.simukraft.client.buildbox.BuildingPreviewManager;
 import client.cn.kafei.simukraft.client.city.ClientCityChunkCache;
+import client.cn.kafei.simukraft.client.city.ClientEnclaveCache;
 import client.cn.kafei.simukraft.client.city.ClientCityMapTerrainCache;
 import client.cn.kafei.simukraft.client.city.map.SimuMapManager;
 import client.cn.kafei.simukraft.client.farmland.FarmlandHoverPreview;
@@ -47,6 +48,7 @@ public final class ClientSetup {
         BuildingPreviewManager.clearPreview();
         BuildingBoundsRenderer.clearAll();
         ClientCityChunkCache.getInstance().clearAllWorlds();
+        ClientEnclaveCache.getInstance().clearAllWorlds();
         ClientCityMapTerrainCache.getInstance().clear();
         ClientSimukraftData.resetAllClientState();
         ClientHUDOverlay.resetCache();

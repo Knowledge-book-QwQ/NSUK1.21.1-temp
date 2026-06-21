@@ -25,6 +25,7 @@ public final class SimuSqliteStorage {
     private final IndustrialBoxSqliteRepository industrialBoxes;
     private final CommercialSqliteRepository commercial;
     private final LogisticsSqliteRepository logistics;
+    private final EnclaveSqliteRepository enclaves;
 
     private SimuSqliteStorage(SimuSqliteDatabase database) {
         this.cities = new CitySqliteRepository(database);
@@ -37,6 +38,7 @@ public final class SimuSqliteStorage {
         this.industrialBoxes = new IndustrialBoxSqliteRepository(database);
         this.commercial = new CommercialSqliteRepository(database);
         this.logistics = new LogisticsSqliteRepository(database);
+        this.enclaves = new EnclaveSqliteRepository(database);
     }
 
     public static SimuSqliteStorage open(MinecraftServer server) {
@@ -404,6 +406,46 @@ public final class SimuSqliteStorage {
         SimuSqliteStorage storage = openSafely(level);
         if (storage != null && channelId != null) {
             storage.logistics.deleteChannel(channelId);
+        }
+    }
+
+    public static CompoundTag loadEnclaves(ServerLevel level) {
+        SimuSqliteStorage storage = openSafely(level);
+        return storage != null ? storage.enclaves.loadAll(dimensionId(level)) : null;
+    }
+
+    public static void saveEnclaves(ServerLevel level, CompoundTag tag) {
+        SimuSqliteStorage storage = openSafely(level);
+        if (storage != null && tag != null) {
+            storage.enclaves.saveAll(tag, dimensionId(level));
+        }
+    }
+
+    public static void saveEnclave(ServerLevel level, CompoundTag enclaveTag) {
+        SimuSqliteStorage storage = openSafely(level);
+        if (storage != null && enclaveTag != null) {
+            storage.enclaves.upsert(enclaveTag, dimensionId(level));
+        }
+    }
+
+    public static void deleteEnclave(ServerLevel level, UUID cityId, long chunkLong) {
+        SimuSqliteStorage storage = openSafely(level);
+        if (storage != null && cityId != null) {
+            storage.enclaves.delete(cityId, chunkLong, dimensionId(level));
+        }
+    }
+
+    public static void deleteCityEnclaves(ServerLevel level, UUID cityId) {
+        SimuSqliteStorage storage = openSafely(level);
+        if (storage != null && cityId != null) {
+            storage.enclaves.deleteCity(cityId, dimensionId(level));
+        }
+    }
+
+    public static void updateEnclaveMaintenanceTime(ServerLevel level, UUID cityId, long chunkLong, long maintenanceTime) {
+        SimuSqliteStorage storage = openSafely(level);
+        if (storage != null && cityId != null) {
+            storage.enclaves.updateMaintenanceTime(cityId, chunkLong, maintenanceTime, dimensionId(level));
         }
     }
 

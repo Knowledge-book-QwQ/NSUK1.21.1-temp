@@ -15,6 +15,10 @@ import common.cn.kafei.simukraft.network.city.chunk.CityChunkPurchasePacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreCreateCityPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreManageCityPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreOpenResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveListRequestPacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveListResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclavePurchasePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveReleasePacket;
 import common.cn.kafei.simukraft.network.city.map.CityCoreMapRequestPacket;
 import common.cn.kafei.simukraft.network.city.map.CityCoreMapResponsePacket;
 import common.cn.kafei.simukraft.network.citizen.manage.CityCitizenManageActionPacket;
@@ -189,6 +193,7 @@ public final class CityCoreScreenOpener {
             menu.addChild(menuButton("screen.simukraft.city_core.menu.citizens", () -> PacketDistributor.sendToServer(new CityCitizenManageRequestPacket(packet.pos()))));
             menu.addChild(menuButton("screen.simukraft.city_core.menu.officials", () -> requestMembers(packet)));
             menu.addChild(menuButton("screen.simukraft.city_core.menu.finance", () -> window.openTab("finance", "screen.simukraft.city_core.menu.finance", financePanel(packet))));
+            menu.addChild(menuButton("screen.simukraft.city_core.menu.enclave", () -> PacketDistributor.sendToServer(new EnclaveListRequestPacket(packet.pos()))));
         } else {
             menu.addChild(menuButton("screen.simukraft.city_core.menu.info", () -> window.openTab("info", "screen.simukraft.city_core.menu.info", scrollable(contentPanel(packet)))));
             menu.addChild(menuButton("screen.simukraft.city_core.map_title", () -> requestMap(packet)));
@@ -251,6 +256,52 @@ public final class CityCoreScreenOpener {
         return scrollable(panel);
     }
 
+    // enclavePanel: 飞地管理页，展示城市余额、配置、购买表单与飞地列表。
+    private static UIElement enclavePanel(EnclaveListResponsePacket packet) {
+        UIElement panel = basePanel();
+        panel.addChild(line(Component.translatable("screen.simukraft.enclave.title")));
+        panel.addChild(line(Component.translatable("screen.simukraft.enclave.city_name", packet.cityName())));
+        panel.addChild(line(Component.translatable("screen.simukraft.enclave.balance", String.format(Locale.ROOT, "%.2f", packet.currentBalance()))));
+        panel.addChild(line(Component.translatable("screen.simukraft.enclave.config", packet.maxCount(), String.format(Locale.ROOT, "%.2f", packet.chunkPrice()), String.format(Locale.ROOT, "%.2f", packet.maintenanceFee()))));
+        panel.addChild(line(Component.translatable("screen.simukraft.enclave.count", packet.enclaves().size(), packet.maxCount())));
+        panel.addChild(contentSpacer());
+        // 购买表单
+        panel.addChild(line(Component.translatable("screen.simukraft.enclave.buy_title")));
+        TextField chunkXField = textField("", 80);
+        chunkXField.getTextFieldStyle().placeholder(Component.translatable("screen.simukraft.enclave.chunk_x"));
+        TextField chunkZField = textField("", 80);
+        chunkZField.getTextFieldStyle().placeholder(Component.translatable("screen.simukraft.enclave.chunk_z"));
+        UIElement buyRow = addRow();
+        buyRow.addChild(chunkXField.layout(layout -> { layout.flex(1); layout.height(20); }));
+        buyRow.addChild(chunkZField.layout(layout -> { layout.flex(1); layout.height(20); }));
+        buyRow.addChild(memberActionButton("screen.simukraft.enclave.buy", 56, () -> {
+            try {
+                int chunkX = Integer.parseInt(chunkXField.getValue().trim());
+                int chunkZ = Integer.parseInt(chunkZField.getValue().trim());
+                PacketDistributor.sendToServer(new EnclavePurchasePacket(packet.pos(), chunkX, chunkZ));
+            } catch (NumberFormatException ignored) {
+            }
+        }));
+        panel.addChild(buyRow);
+        panel.addChild(contentSpacer());
+        // 飞地列表
+        panel.addChild(line(Component.translatable("screen.simukraft.enclave.list_title")));
+        if (packet.enclaves().isEmpty()) {
+            panel.addChild(line(Component.translatable("screen.simukraft.enclave.empty")));
+        } else {
+            for (EnclaveListResponsePacket.EnclaveEntry entry : packet.enclaves()) {
+                UIElement row = addRow();
+                Label info = line(Component.translatable("screen.simukraft.enclave.row", entry.chunkX(), entry.chunkZ()));
+                info.layout(layout -> { layout.height(13); layout.flex(1); });
+                row.addChild(info);
+                row.addChild(memberActionButton("screen.simukraft.enclave.release", 56,
+                        () -> PacketDistributor.sendToServer(new EnclaveReleasePacket(packet.pos(), entry.chunkX(), entry.chunkZ()))));
+                panel.addChild(row);
+            }
+        }
+        return scrollable(panel);
+    }
+
     private static String financeTypeText(CityCoreOpenResponsePacket.FinanceEntry entry) {
         return Component.translatable("screen.simukraft.city_core.finance.type." + entry.type().name().toLowerCase(Locale.ROOT)).getString();
     }
@@ -268,6 +319,18 @@ public final class CityCoreScreenOpener {
         if (window == null) return;
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.execute(() -> window.openTab("citizens", "screen.simukraft.city_core.menu.citizens", citizensPanel(packet)));
+    }
+
+    // openEnclave: 在城市核心窗口打开飞地管理页签。
+    public static void openEnclave(EnclaveListResponsePacket packet) {
+        CityCoreWindow window = activeWindow;
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.execute(() -> {
+            if (window == null) {
+                return;
+            }
+            window.openEnclaveTab(packet);
+        });
     }
 
     private static UIElement citizensPanel(CityCitizenManageResponsePacket packet) {
@@ -786,6 +849,23 @@ public final class CityCoreScreenOpener {
             }
             BrowserTabView view = new BrowserTabView(titleKey, () -> openedTabs.remove(id));
             view.addChild(content);
+            openedTabs.put(id, view);
+            rightTabs.addView(view);
+            rightTabs.selectView(view);
+        }
+
+        // openEnclaveTab: 打开或刷新飞地管理页签，每次响应到达都重建内容。
+        private void openEnclaveTab(EnclaveListResponsePacket enclavePacket) {
+            String id = "enclave";
+            View existing = openedTabs.get(id);
+            if (existing != null && rightTabs.hasView(existing)) {
+                existing.clearAllChildren();
+                existing.addChild(enclavePanel(enclavePacket));
+                rightTabs.selectView(existing);
+                return;
+            }
+            BrowserTabView view = new BrowserTabView("screen.simukraft.city_core.menu.enclave", () -> openedTabs.remove(id));
+            view.addChild(enclavePanel(enclavePacket));
             openedTabs.put(id, view);
             rightTabs.addView(view);
             rightTabs.selectView(view);

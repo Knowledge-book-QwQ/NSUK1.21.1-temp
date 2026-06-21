@@ -56,6 +56,10 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue LOGISTICS_STEP_COST;
     public static final ModConfigSpec.IntValue LOGISTICS_MAX_WAREHOUSE_CONTAINERS;
     public static final ModConfigSpec.IntValue LOGISTICS_MAX_CLIENT_PORTS;
+    public static final ModConfigSpec.DoubleValue ENCLAVE_CHUNK_PRICE;
+    public static final ModConfigSpec.DoubleValue ENCLAVE_MAINTENANCE_FEE;
+    public static final ModConfigSpec.IntValue ENCLAVE_MAX_COUNT;
+    public static final ModConfigSpec.IntValue ENCLAVE_MAINTENANCE_GRACE_DAYS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -322,6 +326,24 @@ public final class ServerConfig {
                 .translation("config.simukraft.logistics.maxClientPorts")
                 .defineInRange("maxClientPorts", 32, 1, 256);
         builder.pop();
+        builder.push("enclave");
+        ENCLAVE_CHUNK_PRICE = builder
+                .comment("Price to claim one enclave chunk. Enclaves are non-adjacent city territories.")
+                .translation("config.simukraft.enclave.enclaveChunkPrice")
+                .defineInRange("enclaveChunkPrice", 50.0D, 0.0D, 1_000_000.0D);
+        ENCLAVE_MAINTENANCE_FEE = builder
+                .comment("Daily maintenance fee per enclave chunk. Unpaid enclaves are released after grace days.")
+                .translation("config.simukraft.enclave.enclaveMaintenanceFee")
+                .defineInRange("enclaveMaintenanceFee", 1.0D, 0.0D, 1_000_000.0D);
+        ENCLAVE_MAX_COUNT = builder
+                .comment("Maximum enclave chunks a single city may hold.")
+                .translation("config.simukraft.enclave.enclaveMaxCount")
+                .defineInRange("enclaveMaxCount", 10, 0, 1000);
+        ENCLAVE_MAINTENANCE_GRACE_DAYS = builder
+                .comment("Grace days before unpaid enclave maintenance triggers automatic release.")
+                .translation("config.simukraft.enclave.enclaveMaintenanceGraceDays")
+                .defineInRange("enclaveMaintenanceGraceDays", 3, 0, 365);
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -526,6 +548,22 @@ public final class ServerConfig {
 
     public static int logisticsMaxClientPorts() {
         return LOGISTICS_MAX_CLIENT_PORTS.get();
+    }
+
+    public static double enclaveChunkPrice() {
+        return ENCLAVE_CHUNK_PRICE.get();
+    }
+
+    public static double enclaveMaintenanceFee() {
+        return ENCLAVE_MAINTENANCE_FEE.get();
+    }
+
+    public static int enclaveMaxCount() {
+        return ENCLAVE_MAX_COUNT.get();
+    }
+
+    public static int enclaveMaintenanceGraceDays() {
+        return ENCLAVE_MAINTENANCE_GRACE_DAYS.get();
     }
 
     private static boolean isStringEntry(Object value) {

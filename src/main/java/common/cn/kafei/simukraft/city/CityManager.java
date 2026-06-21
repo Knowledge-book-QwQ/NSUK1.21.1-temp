@@ -231,6 +231,7 @@ public final class CityManager extends SavedData {
         if (currentLevel != null) {
             CitizenManager.get(currentLevel).releaseCity(cityId, currentLevel);
             LogisticsManager.get(currentLevel).releaseCity(cityId);
+            EnclaveManager.get(currentLevel).releaseCityEnclaves(cityId);
         }
         deleteCityIncremental(cityId);
         setDirty();

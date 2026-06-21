@@ -27,6 +27,8 @@ import common.cn.kafei.simukraft.command.SimuKraftCommand;
 import common.cn.kafei.simukraft.config.ClientConfig;
 import common.cn.kafei.simukraft.config.ServerConfig;
 import common.cn.kafei.simukraft.economy.ResidentialRentService;
+import common.cn.kafei.simukraft.city.EnclaveMaintenanceService;
+import common.cn.kafei.simukraft.city.EnclaveManager;
 import common.cn.kafei.simukraft.farmland.FarmlandBoxManager;
 import common.cn.kafei.simukraft.farmland.FarmlandFarmingService;
 import common.cn.kafei.simukraft.industrial.IndustrialBoxManager;
@@ -39,6 +41,7 @@ import common.cn.kafei.simukraft.planner.PlannerWorkService;
 import common.cn.kafei.simukraft.event.CityPlacementRestrictionHandler;
 import common.cn.kafei.simukraft.network.ModNetwork;
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkSyncService;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveSyncService;
 import common.cn.kafei.simukraft.network.hud.HudSyncService;
 import common.cn.kafei.simukraft.job.CityJobAssignmentService;
 import common.cn.kafei.simukraft.material.WorkMaterialPolicy;
@@ -131,6 +134,7 @@ public final class SimuKraft {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
             PlayerWelcomeService.handleLogin(player);
             CityChunkSyncService.syncToPlayer(player);
+            EnclaveSyncService.syncToPlayer(player);
         }
     }
 
@@ -193,6 +197,7 @@ public final class SimuKraft {
             LogisticsWorkService.tick(level);
             PopulationGrowthService.tick(level);
             ResidentialRentService.tick(level);
+            EnclaveMaintenanceService.tick(level);
             FarmlandFarmingService.tick(level);
             HudSyncService.tick(level);
             CityPermissionInviteService.tick(level);
@@ -226,6 +231,7 @@ public final class SimuKraft {
         CitizenNavigationService.clearServerCaches(event.getServer());
         CitizenWanderService.clearServerCaches(event.getServer());
         ResidentialRentService.clearServerCaches(event.getServer());
+        EnclaveMaintenanceService.clearServerCaches(event.getServer());
         HudSyncService.clearServerCaches(event.getServer());
         CommercialDefinitionLoader.clearCache();
         IndustrialDefinitionLoader.clearCache();
@@ -243,6 +249,7 @@ public final class SimuKraft {
         CommercialBoxManager.get(level).saveToSqlite(level);
         CommercialStockManager.get(level).saveToSqlite(level);
         LogisticsManager.get(level).saveToSqlite(level);
+        EnclaveManager.get(level).saveToSqlite(level);
     }
 
     private void saveGlobalSqlite(MinecraftServer server) {

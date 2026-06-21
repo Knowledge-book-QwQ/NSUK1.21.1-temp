@@ -8,6 +8,8 @@ import common.cn.kafei.simukraft.network.citizen.info.CitizenInfoResponsePacket;
 import common.cn.kafei.simukraft.network.citizen.manage.CityCitizenManageResponsePacket;
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkSyncPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreOpenResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveListResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveSyncPacket;
 import common.cn.kafei.simukraft.network.city.map.CityCoreMapResponsePacket;
 import common.cn.kafei.simukraft.network.city.member.CityCoreMembersResponsePacket;
 import common.cn.kafei.simukraft.network.commercial.CommercialControlBoxOpenResponsePacket;
@@ -55,6 +57,14 @@ public interface ClientboundNetworkHandler {
 
     /** handleCityChunkSync: 处理城市区块缓存同步。 */
     default void handleCityChunkSync(CityChunkSyncPacket packet) {
+    }
+
+    /** handleEnclaveListResponse: 处理飞地管理页列表响应。 */
+    default void handleEnclaveListResponse(EnclaveListResponsePacket packet) {
+    }
+
+    /** handleEnclaveSync: 处理飞地区块缓存同步（用于地图层标注）。 */
+    default void handleEnclaveSync(EnclaveSyncPacket packet) {
     }
 
     /** handleCityCoreOpenResponse: 处理城市核心打开响应。 */

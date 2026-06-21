@@ -8,6 +8,7 @@ import client.cn.kafei.simukraft.client.buildbox.PlannerMaterialSelectionScreenO
 import client.cn.kafei.simukraft.client.citizen.CitizenScreenOpener;
 import client.cn.kafei.simukraft.client.citizen.CityCitizenManageScreen;
 import client.cn.kafei.simukraft.client.city.ClientCityChunkCache;
+import client.cn.kafei.simukraft.client.city.ClientEnclaveCache;
 import client.cn.kafei.simukraft.client.city.CityCoreScreenOpener;
 import client.cn.kafei.simukraft.client.commercial.CommercialControlBoxScreenOpener;
 import client.cn.kafei.simukraft.client.compat.ClientCompatHooks;
@@ -29,6 +30,8 @@ import common.cn.kafei.simukraft.network.citizen.info.CitizenInfoResponsePacket;
 import common.cn.kafei.simukraft.network.citizen.manage.CityCitizenManageResponsePacket;
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkSyncPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreOpenResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveListResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveSyncPacket;
 import common.cn.kafei.simukraft.network.city.map.CityCoreMapResponsePacket;
 import common.cn.kafei.simukraft.network.city.member.CityCoreMembersResponsePacket;
 import common.cn.kafei.simukraft.network.clientbound.ClientboundNetworkHandler;
@@ -102,6 +105,17 @@ public final class ClientboundNetworkHandlerImpl implements ClientboundNetworkHa
         packet.cityCores().forEach((cityId, core) -> cores.put(cityId, new ClientCityChunkCache.CityCoreEntry(core.pos(), core.cityName())));
         cache.updateAllCityChunks(packet.currentCityId(), packet.cityChunks());
         cache.updateAllCityCores(cores);
+        ClientCompatHooks.refreshXaeroCityHighlights();
+    }
+
+    @Override
+    public void handleEnclaveListResponse(EnclaveListResponsePacket packet) {
+        CityCoreScreenOpener.openEnclave(packet);
+    }
+
+    @Override
+    public void handleEnclaveSync(EnclaveSyncPacket packet) {
+        ClientEnclaveCache.getInstance().updateAll(packet.cityEnclaves());
         ClientCompatHooks.refreshXaeroCityHighlights();
     }
 

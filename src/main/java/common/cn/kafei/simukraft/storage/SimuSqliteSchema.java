@@ -36,6 +36,8 @@ public final class SimuSqliteSchema {
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS logistics_clients(client_id TEXT PRIMARY KEY, box_pos_long INTEGER NOT NULL, city_id TEXT, dimension_id TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', automatic INTEGER NOT NULL DEFAULT 0, source_type TEXT NOT NULL DEFAULT '', source_id TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL DEFAULT 0)");
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS logistics_ports(owner_id TEXT NOT NULL, owner_type TEXT NOT NULL, port_id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT '', pos_long INTEGER NOT NULL, PRIMARY KEY(owner_id, owner_type, port_id))");
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS logistics_channels(channel_id TEXT PRIMARY KEY, warehouse_id TEXT NOT NULL, client_id TEXT NOT NULL, direction TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', enabled INTEGER NOT NULL DEFAULT 1, filters TEXT NOT NULL DEFAULT '[]', updated_at INTEGER NOT NULL DEFAULT 0)");
+            // 飞地表：城市在非相邻区域拥有的区块，需支付维护费，复合主键按城市+区块+维度隔离。
+            statement.executeUpdate("CREATE TABLE IF NOT EXISTS enclaves(city_id TEXT NOT NULL, chunk_long INTEGER NOT NULL, dimension_id TEXT NOT NULL DEFAULT 'minecraft:overworld', purchase_time INTEGER NOT NULL, last_maintenance_time INTEGER NOT NULL, name TEXT NOT NULL DEFAULT '', PRIMARY KEY(city_id, chunk_long, dimension_id))");
             dropColumnIfPresent(connection, "citizens", "hunger");
             addColumnIfMissing(connection, "cities", "city_level", "INTEGER NOT NULL DEFAULT 0");
             addColumnIfMissing(connection, "citizens", "workplace_pos_long", "INTEGER");
@@ -85,6 +87,8 @@ public final class SimuSqliteSchema {
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_logistics_ports_owner ON logistics_ports(owner_id, owner_type)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_logistics_channels_warehouse ON logistics_channels(warehouse_id)");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_logistics_channels_client ON logistics_channels(client_id)");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_enclaves_city ON enclaves(city_id)");
+            statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_enclaves_dimension ON enclaves(dimension_id)");
         } catch (SQLException exception) {
             throw new IllegalStateException("Failed to initialize Sim-U-Kraft SQLite database", exception);
         }

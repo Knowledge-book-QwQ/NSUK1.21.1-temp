@@ -8,6 +8,8 @@ import common.cn.kafei.simukraft.network.citizen.info.CitizenInfoResponsePacket;
 import common.cn.kafei.simukraft.network.citizen.manage.CityCitizenManageResponsePacket;
 import common.cn.kafei.simukraft.network.city.chunk.CityChunkSyncPacket;
 import common.cn.kafei.simukraft.network.city.core.CityCoreOpenResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveListResponsePacket;
+import common.cn.kafei.simukraft.network.city.enclave.EnclaveSyncPacket;
 import common.cn.kafei.simukraft.network.city.map.CityCoreMapResponsePacket;
 import common.cn.kafei.simukraft.network.city.member.CityCoreMembersResponsePacket;
 import common.cn.kafei.simukraft.network.commercial.CommercialControlBoxOpenResponsePacket;
@@ -76,6 +78,16 @@ public final class ClientboundNetworkBridge {
     /** handleCityChunkSync: 分发城市区块缓存同步。 */
     public static void handleCityChunkSync(CityChunkSyncPacket packet) {
         HANDLER.get().handleCityChunkSync(packet);
+    }
+
+    /** handleEnclaveListResponse: 分发飞地管理页列表响应。 */
+    public static void handleEnclaveListResponse(EnclaveListResponsePacket packet) {
+        HANDLER.get().handleEnclaveListResponse(packet);
+    }
+
+    /** handleEnclaveSync: 分发飞地区块缓存同步（用于地图层标注）。 */
+    public static void handleEnclaveSync(EnclaveSyncPacket packet) {
+        HANDLER.get().handleEnclaveSync(packet);
     }
 
     /** handleCityCoreOpenResponse: 分发城市核心打开响应。 */
